@@ -153,24 +153,24 @@ export default function DashboardPage() {
                 <span className="size-2 rounded-full bg-state-success" />
               )}
               {isPagesPreview
-                ? 'GitHub Pages · 只读预览'
+                ? 'GitHub Pages · 交互演示'
                 : 'Agent runtime online'}
             </div>
             <h1 className="text-2xl font-semibold">工作台</h1>
             <p className="mt-1 text-sm text-text-secondary">
               {isPagesPreview
-                ? '当前展示示例数据，未连接后端。'
+                ? '本地示例数据，未连接 AI 后端。刷新后重置。'
                 : 'RAG、模型、Agent 与知识资产的实时运行视图'}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button asLink variant="outline" to="/datasets">
               <Database className="size-4" />
-              {isPagesPreview ? '查看知识库' : '管理知识库'}
+              管理知识库
             </Button>
             <Button asLink to="/chat">
               <MessageSquareText className="size-4" />
-              {isPagesPreview ? '查看示例对话' : '发起对话'}
+              发起对话
             </Button>
           </div>
         </header>
@@ -198,7 +198,7 @@ export default function DashboardPage() {
                 </CardTitle>
                 <CardDescription>
                   {isPagesPreview
-                    ? '实时对话与检索需要连接后端'
+                    ? '当前按关键词匹配，模型推理需要连接后端'
                     : '只展示实际可调用能力，失败角色自动降级'}
                 </CardDescription>
               </div>
@@ -211,7 +211,7 @@ export default function DashboardPage() {
                       : 'success'
                 }
               >
-                {isPagesPreview ? '预览' : retrievalMode}
+                {isPagesPreview ? '本地关键词检索' : retrievalMode}
               </Badge>
             </CardHeader>
             <CardContent className="grid gap-x-6 p-5 pt-0 md:grid-cols-2">

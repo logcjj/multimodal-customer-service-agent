@@ -224,6 +224,9 @@ export function AppShell({
   children?: import('react').ReactNode;
 }) {
   const { active, forcedLandscape, toggleLandscape } = useLandscapeMode();
+  const [navigationOpen, setNavigationOpen] = useState(false);
+  const location = useLocation();
+  useEffect(() => setNavigationOpen(false), [location]);
 
   return (
     <div
@@ -236,7 +239,7 @@ export function AppShell({
       <header className="aka-app-header flex min-w-0 items-center gap-3 border-b border-border-button px-4 lg:px-6">
         <div className="flex min-w-0 items-center gap-2 lg:w-64">
           <div className="lg:hidden">
-            <Sheet>
+            <Sheet open={navigationOpen} onOpenChange={setNavigationOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label="打开导航">
                   <Menu className="size-5" />
@@ -308,7 +311,7 @@ export function AppShell({
         <div className="ml-auto flex shrink-0 items-center gap-1 lg:w-64 lg:justify-end">
           {isPagesPreview ? (
             <span className="whitespace-nowrap rounded-full border border-border-button bg-bg-card px-3 py-1.5 text-xs text-text-secondary">
-              只读预览 · 示例数据
+              交互演示 · 刷新重置
             </span>
           ) : (
             <BackendStatus />

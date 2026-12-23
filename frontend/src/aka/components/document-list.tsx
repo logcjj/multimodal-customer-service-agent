@@ -1,7 +1,6 @@
 import type { KnowledgeDocument } from '@/aka/api/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { isPagesPreview } from '@/lib/runtime-paths';
 import { FileText, Play, Rocket } from 'lucide-react';
 
 function documentStatus(document: KnowledgeDocument) {
@@ -75,7 +74,6 @@ export function DocumentList({
                 size="icon"
                 aria-label={`解析 ${document.original_name}`}
                 title="重新解析"
-                disabled={isPagesPreview}
                 loading={busyId === document.id}
                 onClick={() => onParse(document)}
               >
@@ -88,7 +86,6 @@ export function DocumentList({
                 aria-label={`发布 ${document.original_name}`}
                 title="发布候选版本"
                 disabled={
-                  isPagesPreview ||
                   !document.active_version ||
                   busyId === document.id ||
                   document.active_version === document.published_version

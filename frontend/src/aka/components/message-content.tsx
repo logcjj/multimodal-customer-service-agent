@@ -1,4 +1,4 @@
-import { apiUrl } from '@/lib/runtime-paths';
+import { apiUrl, isPagesPreview } from '@/lib/runtime-paths';
 import { Fragment } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -55,7 +55,7 @@ function MarkdownFragment({ children }: { children: string }) {
         strong: ({ children: content }) => (
           <strong className="font-semibold text-text-primary">{content}</strong>
         ),
-        img: ({ alt, src }) => (
+        img: ({ alt, src }) => isPagesPreview ? <span>{alt}</span> : (
           <img
             className="mb-3 max-h-80 max-w-full rounded-md border border-border-button object-contain"
             src={src}

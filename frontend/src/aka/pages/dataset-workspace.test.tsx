@@ -73,6 +73,7 @@ jest.mock('@/aka/components/vector-space-map', () => {
 jest.mock('@/aka/api/client', () => ({
   api: {
     datasets: jest.fn(),
+    createDataset: jest.fn(),
     dataset: jest.fn(),
     documents: jest.fn(),
     vectorMap: jest.fn(),
@@ -430,6 +431,17 @@ describe('RAGFlow Dataset workspace', () => {
 
   afterEach(() => {
     jest.useRealTimers();
+  });
+
+  it('keeps the entered name and description when creating a dataset', async () => {
+    mockedApi.createDataset.mockResolvedValue({...dataset,id:'new',name:'家电'});
+    render(<MemoryRouter><DatasetsPage /></MemoryRouter>);
+    fireEvent.click(await screen.findByRole('button',{name:'新建知识库'}));
+    fireEvent.change(screen.getByLabelText('名称'),{target:{value:'家电'}});
+    fireEvent.change(screen.getByLabelText('描述'),{target:{value:'使用手册'}});
+    fireEvent.click(screen.getByRole('button',{name:'创建'}));
+    expect(await screen.findByText('家电 已创建')).toBeInTheDocument();
+    expect(mockedApi.createDataset).toHaveBeenCalledWith(expect.objectContaining({name:'家电',description:'使用手册'}));
   });
 
   it('shows real Dataset metrics in RAGFlow cards', async () => {

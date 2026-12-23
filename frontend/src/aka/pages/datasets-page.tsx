@@ -120,7 +120,7 @@ export default function DatasetsPage() {
           <div>
             <h1 className="text-2xl font-semibold">知识库</h1>
             <p className="mt-1 text-sm text-text-secondary">
-              版本化解析、Parent/Child 检索与图文证据
+              {isPagesPreview ? '本地导入 TXT / Markdown · 单个文件不超过 64 KB · 刷新重置' : '版本化解析、Parent/Child 检索与图文证据'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -144,18 +144,18 @@ export default function DatasetsPage() {
               aria-label="导入文档"
               type="file"
               multiple
-              accept=".pdf,.docx,.md,.txt,.png,.jpg,.jpeg"
+              accept={isPagesPreview ? '.txt,.md' : '.pdf,.docx,.md,.txt,.png,.jpg,.jpeg'}
               onChange={(event) => void importFiles(event)}
             />
             <Button
               variant="outline"
-              disabled={isPagesPreview || !target || busy}
+              disabled={!target || busy}
               onClick={() => fileInput.current?.click()}
             >
               <UploadCloud className="size-4" />
               导入文档
             </Button>
-            <Button disabled={isPagesPreview} onClick={() => setCreating(true)}>
+            <Button onClick={() => setCreating(true)}>
               <Plus className="size-4" />
               新建知识库
             </Button>

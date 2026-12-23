@@ -32,7 +32,7 @@ export default function McpPage() {
     setBusy(true);
     try {
       const response = await api.mcpSearch({
-        dataset_ids: ['v6-manuals'],
+        dataset_ids: isPagesPreview ? [] : ['v6-manuals'],
         query,
         top_n: 3,
         use_rerank: true,
@@ -57,7 +57,7 @@ export default function McpPage() {
           </div>
           <Badge variant={isPagesPreview ? 'secondary' : 'success'}>
             <Radio className="mr-1 size-3" />
-            {isPagesPreview ? '未连接' : '服务就绪'}
+            {isPagesPreview ? '本地检索' : '服务就绪'}
           </Badge>
         </header>
         {loading ? <PageLoading label="加载 MCP 服务" /> : null}
@@ -165,7 +165,7 @@ export default function McpPage() {
                     type="submit"
                     className="mt-3"
                     loading={busy}
-                    disabled={isPagesPreview || !query.trim()}
+                    disabled={!query.trim()}
                   >
                     <Play className="size-4" />
                     调用工具

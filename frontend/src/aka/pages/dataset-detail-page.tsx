@@ -39,7 +39,7 @@ const tabs = [
 export default function DatasetDetailPage() {
   const { datasetId = '' } = useParams();
   const [searchParams] = useSearchParams();
-  const requestedTab = isPagesPreview ? 'documents' : searchParams.get('tab');
+  const requestedTab = searchParams.get('tab');
   const requestedDocumentId = searchParams.get('document') ?? '';
   const requestedChildId = searchParams.get('child') ?? '';
   const requestedImageChunkId = searchParams.get('image') ?? '';
@@ -69,7 +69,7 @@ export default function DatasetDetailPage() {
   }, [datasetId]);
 
   useEffect(() => {
-    void load();
+    void load().catch(() => setNotice(isPagesPreview ? '未找到知识库，演示数据在刷新后重置。' : '知识库加载失败。'));
   }, [load]);
 
   useEffect(() => {
@@ -134,7 +134,7 @@ export default function DatasetDetailPage() {
   if (!dataset) {
     return (
       <div className="size-full overflow-auto p-6">
-        <PageLoading label="加载 Dataset" />
+        {notice ? <Link to="/datasets">{notice} 返回知识库</Link> : <PageLoading label="加载 Dataset" />}
       </div>
     );
   }
@@ -169,11 +169,10 @@ export default function DatasetDetailPage() {
             aria-label="向知识库导入文档"
             type="file"
             multiple
-            accept=".pdf,.docx,.md,.txt,.png,.jpg,.jpeg"
+            accept={isPagesPreview ? '.txt,.md' : '.pdf,.docx,.md,.txt,.png,.jpg,.jpeg'}
             onChange={(event) => void upload(event)}
           />
           <Button
-            disabled={isPagesPreview}
             onClick={() => inputRef.current?.click()}
             loading={busyId === 'upload'}
           >
@@ -190,7 +189,6 @@ export default function DatasetDetailPage() {
         {tabs.map(({ id, label, icon: Icon }) => (
           <Button
             key={id}
-            disabled={isPagesPreview && id !== 'documents'}
             variant={tab === id ? 'secondary' : 'ghost'}
             size="sm"
             onClick={() => setTab(id)}
@@ -278,7 +276,9 @@ export default function DatasetDetailPage() {
             />
           ) : null}
 
-          {tab === 'images' ? (
+          {tab === 'images' && isPagesPreview ? (
+            <p className="py-8 text-center text-sm text-text-secondary">当前知识库只有文字资料。图片索引和 OCR 需要连接后端。</p>
+          ) : tab === 'images' ? (
             <ImageChunkInspector
               datasetId={datasetId}
               initialImageChunkId={requestedImageChunkId}
@@ -319,7 +319,9 @@ export default function DatasetDetailPage() {
             </div>
           ) : null}
 
-          {tab === 'evaluation' ? (
+          {tab === 'evaluation' && isPagesPreview ? (
+            <p className="py-8 text-center text-sm text-text-secondary">自动评测需要连接后端。当前可在检索测试中核对命中内容。</p>
+          ) : tab === 'evaluation' ? (
             <EvaluationPanel
               dataset={dataset}
               documents={documents}

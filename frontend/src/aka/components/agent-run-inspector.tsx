@@ -4,11 +4,13 @@ import type {
   RuntimeReadiness,
 } from '@/aka/api/types';
 import { Badge } from '@/components/ui/badge';
+import { isPagesPreview } from '@/lib/runtime-paths';
 import { cn } from '@/lib/utils';
 import {
   Bot,
   BrainCircuit,
   Check,
+  ChevronDown,
   CircleHelp,
   Clock3,
   Database,
@@ -20,6 +22,7 @@ import {
   Search,
   ShieldCheck,
 } from 'lucide-react';
+import { useState } from 'react';
 
 const agents = {
   orchestrator: { name: '主控智能体', icon: BrainCircuit },
@@ -49,17 +52,23 @@ function AgentRow({
   id,
   selected,
   status,
+  summary,
 }: {
   id: AgentId;
   selected: boolean;
   status: string;
+  summary?: string;
 }) {
+  const [expanded, setExpanded] = useState(false);
   const meta = agents[id];
   const Icon = meta.icon;
   return (
-    <div
+    <button
+      type="button"
+      aria-expanded={expanded}
+      onClick={() => setExpanded(!expanded)}
       className={cn(
-        'flex items-center gap-3 rounded-md border px-3 py-2.5',
+        'flex w-full items-center gap-3 rounded-md border px-3 py-2.5 text-left hover:border-border-accent',
         selected
           ? 'border-border-accent bg-accent-primary/5'
           : 'border-border-button bg-bg-card opacity-60',
@@ -73,11 +82,17 @@ function AgentRow({
         <div className="text-xs text-text-secondary">
           {statusLabel(status, selected)}
         </div>
+        {expanded && (
+          <div className="mt-2 break-words text-xs leading-5 text-text-secondary">
+            {summary || (selected ? '尚无执行记录' : '本轮没有调用此智能体')}
+          </div>
+        )}
       </div>
       {selected && status === 'completed' ? (
         <Check className="size-4 text-state-success" />
       ) : null}
-    </div>
+      <ChevronDown className={cn('size-4', expanded && 'rotate-180')} />
+    </button>
   );
 }
 
@@ -143,7 +158,8 @@ export function AgentRunInspector({
         .filter((id): id is AgentId => id in agents),
     ),
   );
-  const selected = trace?.selected_agents ??
+  const selected =
+    trace?.selected_agents ??
     Array.from(
       new Set([...(plan?.payload.selected_agents ?? []), ...eventAgents]),
     );
@@ -165,7 +181,7 @@ export function AgentRunInspector({
       ? plannedModel
       : trace
         ? '历史回答模型未记录'
-        : readiness?.llm_model ?? '未配置默认 LLM';
+        : (readiness?.llm_model ?? '未配置默认 LLM');
 
   return (
     <div className="flex h-full min-h-0 flex-col" aria-label="Agent 执行轨迹">
@@ -187,10 +203,10 @@ export function AgentRunInspector({
       <div className="min-h-0 flex-1 overflow-auto p-4">
         <div className="mb-4 rounded-md border border-border-accent bg-accent-primary/5 p-3">
           <div className="text-[11px] uppercase text-text-secondary">
-            {modelLabel}
+            {isPagesPreview ? '演示模式' : modelLabel}
           </div>
           <div className="mt-1 truncate text-sm font-semibold text-accent-primary">
-            {model}
+            {isPagesPreview ? '本地关键词检索 · 未调用模型' : model}
           </div>
           <div className="mt-3 grid grid-cols-4 gap-1">
             {[
@@ -221,16 +237,21 @@ export function AgentRunInspector({
               <AgentRow
                 key={id}
                 id={id}
+                summary={
+                  trace?.steps.find((step) => step.agent_id === id)?.summary ??
+                  events.filter((event) => event.agent_id === id).at(-1)
+                    ?.summary
+                }
                 selected={
                   selected.includes(id) ||
                   (events.length === 0 && id === 'orchestrator')
                 }
                 status={
                   !running && trace && selected.includes(id)
-                    ? finalTraceStatus(trace, id) ??
+                    ? (finalTraceStatus(trace, id) ??
                       (events.some((event) => event.agent_id === id)
                         ? latestStatus(events, id)
-                        : 'pending')
+                        : 'pending'))
                     : latestStatus(events, id)
                 }
               />
