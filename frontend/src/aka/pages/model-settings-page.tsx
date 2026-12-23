@@ -1,4 +1,5 @@
 import { api } from '@/aka/api/client';
+import { isPagesPreview } from '@/lib/runtime-paths';
 import type {
   ModelConfig,
   Provider,
@@ -432,7 +433,7 @@ export default function ModelSettingsPage() {
                           }
                           className="h-9 w-full rounded border border-border-button bg-bg-input px-3"
                         >
-                          <option value="">选择模型</option>
+                          <option value="">{isPagesPreview ? '演示未接入模型' : '选择模型'}</option>
                           {options.map((model) => (
                             <option key={model.id} value={model.id}>
                               {model.name} · {model.provider}
@@ -531,7 +532,7 @@ export default function ModelSettingsPage() {
                   ))}
                   {!models.length ? (
                     <div className="p-8 text-center text-sm text-text-secondary">
-                      尚未配置模型
+                      {isPagesPreview ? '演示模式不接收密钥，模型配置需要连接后端。' : '尚未配置模型'}
                     </div>
                   ) : null}
                   {notice ? (

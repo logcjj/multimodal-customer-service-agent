@@ -64,6 +64,14 @@ async function readImages(files: FileList | null) {
   );
 }
 
+let previewConversationId: string | undefined;
+
+function rememberConversation(id?: string) {
+  if (isPagesPreview) previewConversationId = id;
+  else if (id) globalThis.localStorage?.setItem(ACTIVE_CONVERSATION_STORAGE_KEY, id);
+  else globalThis.localStorage?.removeItem(ACTIVE_CONVERSATION_STORAGE_KEY);
+}
+
 const quickQuestions = [
   '洗衣机出现 E03 怎么处理？',
   '空气净化器滤网如何清洁？',
@@ -116,7 +124,7 @@ export default function ChatPage() {
   const [activeConversationId, setActiveConversationId] = useState<
     string | undefined
   >(
-    () =>
+    () => isPagesPreview ? previewConversationId :
       globalThis.localStorage?.getItem(ACTIVE_CONVERSATION_STORAGE_KEY) ||
       undefined,
   );
@@ -127,7 +135,21 @@ export default function ChatPage() {
   const imageInput = useRef<HTMLInputElement>(null);
   const conversationRequestEpoch = useRef(0);
   const conversationInteractionDisabled =
-    isPagesPreview || sending || conversationMutationPending;
+    sending || conversationMutationPending;
+  const messages = useRef<HTMLDivElement>(null);
+  const [ratings,setRatings] = useState<Record<string,string>>({});
+  useEffect(() => {
+    if (messages.current) messages.current.scrollTop = messages.current.scrollHeight;
+  }, [entries]);
+
+  async function rate(request_id:string, rating:'up'|'down') {
+    try {
+      if (!isPagesPreview) await api.feedback({request_id,rating,category:'answer'});
+      setRatings(prev=>({...prev,[request_id]:rating}));
+    } catch {
+      setError('反馈未提交，请稍后重试');
+    }
+  }
 
   useEffect(() => {
     void api
@@ -145,7 +167,7 @@ export default function ChatPage() {
         if (cancelled || requestEpoch !== conversationRequestEpoch.current)
           return;
         setConversations(items);
-        const stored = globalThis.localStorage?.getItem(
+        const stored = isPagesPreview ? previewConversationId : globalThis.localStorage?.getItem(
           ACTIVE_CONVERSATION_STORAGE_KEY,
         );
         const target =
@@ -155,7 +177,7 @@ export default function ChatPage() {
           setEntries([]);
           setActiveResponse(null);
           setEvents([]);
-          globalThis.localStorage?.removeItem(ACTIVE_CONVERSATION_STORAGE_KEY);
+          rememberConversation();
           return;
         }
         const detail = await api.conversation(target, clientId);
@@ -181,13 +203,11 @@ export default function ChatPage() {
     setActiveConversationId(detail.id);
     setEntries(restoredEntries);
     setActiveResponse(latestResponse ?? null);
-    setEvents([]);
+    setEvents(isPagesPreview && latestResponse ? latestResponse.trace.steps.map((step,index) => ({
+      ...step, sequence:index+1, type:'agent.completed', status:'completed', payload:{},
+    })) : []);
     setError('');
-    if (isPagesPreview) return;
-    globalThis.localStorage?.setItem(
-      ACTIVE_CONVERSATION_STORAGE_KEY,
-      detail.id,
-    );
+    rememberConversation(detail.id);
   }
 
   async function refreshConversations() {
@@ -201,13 +221,14 @@ export default function ChatPage() {
   function resetConversationDraft() {
     conversationRequestEpoch.current += 1;
     setActiveConversationId(undefined);
+    setQuestion('');
     setEntries([]);
     setActiveResponse(null);
     setEvents([]);
     setImages([]);
     setError('');
     setHistoryOpen(false);
-    globalThis.localStorage?.removeItem(ACTIVE_CONVERSATION_STORAGE_KEY);
+    rememberConversation();
   }
 
   function startNewConversation() {
@@ -341,10 +362,7 @@ export default function ChatPage() {
         },
       );
       setActiveConversationId(response.session_id);
-      globalThis.localStorage?.setItem(
-        ACTIVE_CONVERSATION_STORAGE_KEY,
-        response.session_id,
-      );
+      rememberConversation(response.session_id);
       setActiveResponse(response);
       setEntries((current) => {
         const exists = current.some((item) => item.id === temporaryAssistantId);
@@ -439,7 +457,7 @@ export default function ChatPage() {
             <h1 className="truncate text-base font-semibold">{activeTitle}</h1>
             <div className="mt-1 flex items-center gap-2 text-xs text-text-secondary">
               {!isPagesPreview && <span className="size-1.5 rounded-full bg-state-success" />}
-              {isPagesPreview ? '示例对话' : '在线编排'}
+              {isPagesPreview ? '本地检索 · 刷新后重置' : '在线编排'}
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -484,7 +502,7 @@ export default function ChatPage() {
               className="hidden max-w-[36vw] min-w-0 truncate sm:inline-flex sm:max-w-52 xl:max-w-64"
               title={displayedModel ?? undefined}
             >
-              {isPagesPreview ? '只读' : displayedModel ? `${displayedModel} · LLM` : '确定性降级'}
+              {isPagesPreview ? '非 AI 演示' : displayedModel ? `${displayedModel} · LLM` : '确定性降级'}
             </Badge>
             <div className="xl:hidden">
               <Sheet>
@@ -515,7 +533,7 @@ export default function ChatPage() {
           ) : null}
         </div>
 
-        <div className="aka-chat-messages min-h-0 overflow-auto">
+        <div ref={messages} className="aka-chat-messages min-h-0 overflow-auto">
           {entries.length === 0 ? (
             <div className="grid min-h-full place-items-center px-5 py-10 text-center">
               <div className="max-w-xl">
@@ -527,7 +545,7 @@ export default function ChatPage() {
                   输入产品、故障、错误码或售后问题，系统会动态选择 Agent
                   并引用说明书证据。
                 </p>
-                <div className="mt-5 flex flex-wrap justify-center gap-2 xl:hidden">
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
                   {quickQuestions.map((prompt) => (
                     <Button
                       key={prompt}
@@ -563,7 +581,7 @@ export default function ChatPage() {
                       {entry.response ? (
                         <span className="inline-flex items-center gap-1 text-state-success">
                           <ShieldCheck className="size-3.5" />
-                          置信度{' '}
+                          {isPagesPreview ? '匹配度' : '置信度'}{' '}
                           {Math.round(
                             entry.response.verification.confidence * 100,
                           )}
@@ -626,13 +644,8 @@ export default function ChatPage() {
                           variant="ghost"
                           size="icon-xs"
                           aria-label="回答有帮助"
-                          onClick={() =>
-                            void api.feedback({
-                              request_id: entry.response!.request_id,
-                              rating: 'up',
-                              category: 'answer',
-                            })
-                          }
+                          aria-pressed={ratings[entry.response.request_id] === 'up'}
+                          onClick={() => void rate(entry.response!.request_id,'up')}
                         >
                           <ThumbsUp className="size-3.5" />
                         </Button>
@@ -640,18 +653,13 @@ export default function ChatPage() {
                           variant="ghost"
                           size="icon-xs"
                           aria-label="回答需改进"
-                          onClick={() =>
-                            void api.feedback({
-                              request_id: entry.response!.request_id,
-                              rating: 'down',
-                              category: 'answer',
-                            })
-                          }
+                          aria-pressed={ratings[entry.response.request_id] === 'down'}
+                          onClick={() => void rate(entry.response!.request_id,'down')}
                         >
                           <ThumbsDown className="size-3.5" />
                         </Button>
                         <span className="ml-2">
-                          {answerSourceLabel(entry.response)}
+                          {ratings[entry.response.request_id] ? (ratings[entry.response.request_id] === 'up' ? '有帮助' : '需改进') : isPagesPreview ? (entry.response.citations.length ? '本地资料' : '演示回复') : answerSourceLabel(entry.response)}
                         </span>
                       </div>
                     ) : null}
@@ -725,8 +733,7 @@ export default function ChatPage() {
               value={question}
               onChange={(event) => setQuestion(event.target.value)}
               aria-label="输入客服问题"
-              disabled={isPagesPreview}
-              placeholder={isPagesPreview ? '只读预览未连接后端，暂不可发送消息。' : '输入产品、故障或售后问题'}
+              placeholder={isPagesPreview ? '试试：洗衣机 E03 怎么处理？' : '输入产品、故障或售后问题'}
               rows={3}
               className="aka-chat-textarea min-h-20 w-full resize-none bg-transparent px-2 py-2 text-sm outline-none placeholder:text-text-secondary"
               onKeyDown={(event) => {
@@ -751,12 +758,11 @@ export default function ChatPage() {
                   variant="ghost"
                   size="icon"
                   aria-label="添加图片"
-                  disabled={isPagesPreview}
                   onClick={() => imageInput.current?.click()}
                 >
                   <ImagePlus className="size-4" />
                 </Button>
-                <span>{images.length}/3</span>
+                <span>{images.length}/3{isPagesPreview ? ' · 仅文字检索' : ''}</span>
               </div>
               <Button
                 type="submit"

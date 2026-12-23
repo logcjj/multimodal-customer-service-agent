@@ -29,7 +29,7 @@ export default function AgentsPage() {
           <div>
             <h1 className="text-2xl font-semibold">Agent 团队</h1>
             <p className="mt-1 text-sm text-text-secondary">
-              {isPagesPreview ? '示例团队' : `${online} 在线 · ${offline} 离线 · 按请求动态组队`}
+              {isPagesPreview ? '本地演示团队' : `${online} 在线 · ${offline} 离线 · 按请求动态组队`}
             </p>
           </div>
           {!isPagesPreview && <Badge variant="success">Orchestrator Ready</Badge>}

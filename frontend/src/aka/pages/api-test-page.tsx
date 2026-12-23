@@ -118,7 +118,7 @@ export default function ApiTestPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const normalizedQuestion = question.trim();
-    if (isPagesPreview || !normalizedQuestion || busy) return;
+    if (!normalizedQuestion || busy) return;
     if (!userId) {
       setError('无法读取测试用户标识，请刷新后重试');
       return;
@@ -168,7 +168,7 @@ export default function ApiTestPage() {
             </div>
             <h1 className="text-2xl font-semibold">接口测试</h1>
             <p className="mt-1 text-sm text-text-secondary">
-              {isPagesPreview ? '只读预览未连接后端，暂不可发送测试。' : '调用当前客服问答服务并查看真实响应'}
+              {isPagesPreview ? '本地模拟响应，不发送网络请求或识别图片。' : '调用当前客服问答服务并查看真实响应'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -197,8 +197,7 @@ export default function ApiTestPage() {
                 <code className="min-w-0 truncate text-sm">/api/chat</code>
               </div>
 
-              <form onSubmit={(event) => void submit(event)}>
-                <fieldset disabled={isPagesPreview} className="min-w-0 space-y-4">
+              <form className="space-y-4" onSubmit={(event) => void submit(event)}>
                 <label className="block text-sm font-medium" htmlFor="api-test-question">
                   问题
                   <Textarea
@@ -312,7 +311,6 @@ export default function ApiTestPage() {
                     重置
                   </Button>
                 </div>
-                </fieldset>
               </form>
             </CardContent>
           </Card>
@@ -334,7 +332,7 @@ export default function ApiTestPage() {
               {response ? (
                 <Badge variant="success">
                   <CheckCircle2 className="mr-1 size-3" />
-                  200 OK
+                  {isPagesPreview ? '模拟响应' : '200 OK'}
                 </Badge>
               ) : error ? (
                 <Badge variant="destructive">

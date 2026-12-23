@@ -29,9 +29,6 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     },
     ref,
   ) => {
-    const isControlled = value !== undefined;
-    const { defaultValue, ...restProps } = props;
-    const inputValue = isControlled ? value : defaultValue;
     const [showPassword, setShowPassword] = useState(false);
     const [prefixWidth, setPrefixWidth] = useState(0);
     const [suffixWidth, setSuffixWidth] = useState(0);
@@ -88,19 +85,19 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
                 ? `${suffixWidth}px`
                 : '',
           }}
-          value={inputValue ?? ''}
+          value={value}
           onChange={handleChange}
-          {...restProps}
+          {...props}
         />
       ),
       [
         prefixWidth,
         suffixWidth,
         isPasswordInput,
-        inputValue,
+        value,
         className,
         handleChange,
-        restProps,
+        props,
       ],
     );
 

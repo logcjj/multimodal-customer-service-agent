@@ -8,6 +8,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { apiUrl } from '@/lib/runtime-paths';
+import { Link } from 'react-router';
 import {
   BookOpen,
   ExternalLink,
@@ -209,10 +210,10 @@ export function EvidenceDrawer({
             <div className="mb-3 grid grid-cols-2 gap-2">
               {locateHref ? (
                 <Button asChild variant="outline" size="sm">
-                  <a href={locateHref} aria-label="定位到知识库">
+                  <Link to={locateHref} aria-label="定位到知识库">
                     <LocateFixed className="size-4" />
                     定位到知识库
-                  </a>
+                  </Link>
                 </Button>
               ) : null}
               {originalFileHref ? (

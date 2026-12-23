@@ -88,7 +88,7 @@ async function openChatStream(payload: {
 }
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  if (isPagesPreview) throw new Error('只读预览未连接后端');
+  if (isPagesPreview) throw new Error('此操作需要连接后端');
   const isFormData = init?.body instanceof FormData;
   const response = await fetch(apiUrl(path), {
     ...init,
@@ -120,7 +120,7 @@ async function streamChat(
   },
   onEvent: (event: RuntimeEvent) => void,
 ): Promise<AgentResponse> {
-  if (isPagesPreview) throw new Error('只读预览未连接后端');
+  if (isPagesPreview) throw new Error('此操作需要连接后端');
   const response = await openChatStream(payload);
   if (!response.body) throw new Error('服务未返回运行事件流');
 

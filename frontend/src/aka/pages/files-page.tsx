@@ -23,18 +23,22 @@ export default function FilesPage() {
     setData,
   } = useApiResource<FileAsset[]>(loader, []);
   const [busy, setBusy] = useState(false);
+  const [notice,setNotice] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
 
   async function upload(event: ChangeEvent<HTMLInputElement>) {
     const selected = Array.from(event.target.files ?? []);
     setBusy(true);
+    setNotice('');
     try {
       for (const file of selected) await api.uploadFile(file);
-      setData(await api.files());
+    } catch (reason) {
+      setNotice(reason instanceof Error ? reason.message : '上传失败');
     } finally {
       setBusy(false);
       event.target.value = '';
     }
+    setData(await api.files());
   }
 
   const totalBytes = files.reduce((sum, item) => sum + item.size_bytes, 0);
@@ -46,7 +50,7 @@ export default function FilesPage() {
           <div>
             <h1 className="text-2xl font-semibold">文件</h1>
             <p className="mt-1 text-sm text-text-secondary">
-              原始文件只存储一次，可链接到多个知识库
+              {isPagesPreview ? '本地文件 · TXT / Markdown · 单个文件不超过 64 KB' : '原始文件只存储一次，可链接到多个知识库'}
             </p>
           </div>
           <div>
@@ -56,15 +60,16 @@ export default function FilesPage() {
               aria-label="上传文件资产"
               type="file"
               multiple
-              accept=".pdf,.docx,.md,.txt,.png,.jpg,.jpeg"
+              accept={isPagesPreview ? '.txt,.md' : '.pdf,.docx,.md,.txt,.png,.jpg,.jpeg'}
               onChange={(event) => void upload(event)}
             />
-            <Button disabled={isPagesPreview} onClick={() => inputRef.current?.click()} loading={busy}>
+            <Button onClick={() => inputRef.current?.click()} loading={busy}>
               <UploadCloud className="size-4" />
-              上传文件
+              {isPagesPreview ? '添加本地文件' : '上传文件'}
             </Button>
           </div>
         </header>
+        {notice && <p role="alert" className="text-sm text-state-error">{notice}</p>}
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="flex items-center gap-3 rounded-md border border-border-button bg-bg-card p-4">

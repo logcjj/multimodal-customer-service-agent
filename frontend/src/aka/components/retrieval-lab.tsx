@@ -1,4 +1,5 @@
 import { api } from '@/aka/api/client';
+import { isPagesPreview } from '@/lib/runtime-paths';
 import type {
   RetrievalExplanation,
   RetrievalStageItem,
@@ -727,7 +728,7 @@ export function RetrievalLab({
 
   return (
     <div className="space-y-4">
-      <section className="border-y border-border-button bg-bg-card/40 px-4 py-3">
+      {isPagesPreview ? <p className="text-sm text-text-secondary">本地关键词检索 · 未启用向量模型</p> : <section className="border-y border-border-button bg-bg-card/40 px-4 py-3">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
             <Database className="size-4 shrink-0 text-text-secondary" />
@@ -759,7 +760,7 @@ export function RetrievalLab({
             {rebuildLabel(vectorMap)}
           </Button>
         </div>
-      </section>
+      </section>}
 
       <form
         onSubmit={(event) => void run(event)}
@@ -810,7 +811,7 @@ export function RetrievalLab({
               className="h-8 w-full rounded border border-border-button bg-bg-input px-3 outline-none"
             />
           </label>
-          <label className="flex h-8 items-center justify-between gap-3 rounded border border-border-button bg-bg-input px-3 text-xs">
+          {!isPagesPreview && <label className="flex h-8 items-center justify-between gap-3 rounded border border-border-button bg-bg-input px-3 text-xs">
             <span className="font-medium">Rerank</span>
             <input
               aria-label="Rerank"
@@ -819,7 +820,7 @@ export function RetrievalLab({
               onChange={(event) => setUseRerank(event.target.checked)}
               className="size-4"
             />
-          </label>
+          </label>}
         </div>
       </form>
 
@@ -843,7 +844,7 @@ export function RetrievalLab({
         </div>
       ) : null}
 
-      <div
+      {!isPagesPreview && <div
         ref={workspaceRef}
         data-testid="retrieval-visual-workspace"
         data-fullscreen={workspaceFullscreen ? 'true' : 'false'}
@@ -1019,7 +1020,7 @@ export function RetrievalLab({
           </div>
         </section>
         </div>
-      </div>
+      </div>}
 
       {!result ? (
         <div className="grid min-h-40 place-items-center rounded-md border border-dashed border-border-button text-center">
