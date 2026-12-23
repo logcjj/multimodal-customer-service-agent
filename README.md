@@ -176,6 +176,8 @@ curl -X POST http://127.0.0.1:8002/api/chat \
 
 ## GitHub Pages 部署
 
+在 `*.github.io` 上未设置 `VITE_API_BASE_URL` 时，工作台使用内置示例数据，只读预览不发送 API 请求。配置后端地址并重新部署后，页面改用真实接口；本地开发仍使用 Vite 代理。
+
 `.github/workflows/deploy-pages.yml` 会在 `master` 更新或手动触发时构建并发布 Vite 前端，并自动生成 SPA 的 `404.html` 回退页。
 
 1. 在仓库 Settings → Pages 中将 Source 设为 **GitHub Actions**。

@@ -9,7 +9,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { ThemeEnum } from '@/constants/common';
-import { publicAssetUrl } from '@/lib/runtime-paths';
+import { isPagesPreview, publicAssetUrl } from '@/lib/runtime-paths';
 import { cn } from '@/lib/utils';
 import {
   Bot,
@@ -306,7 +306,13 @@ export function AppShell({
         </div>
 
         <div className="ml-auto flex shrink-0 items-center gap-1 lg:w-64 lg:justify-end">
-          <BackendStatus />
+          {isPagesPreview ? (
+            <span className="whitespace-nowrap rounded-full border border-border-button bg-bg-card px-3 py-1.5 text-xs text-text-secondary">
+              只读预览 · 示例数据
+            </span>
+          ) : (
+            <BackendStatus />
+          )}
           <Button
             variant="ghost"
             size="icon"

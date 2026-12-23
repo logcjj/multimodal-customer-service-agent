@@ -1,8 +1,10 @@
 /** Runtime URLs that work both at the local root and under a Pages subpath. */
-const configuredApiBaseUrl = (import.meta.env?.VITE_API_BASE_URL ?? '').replace(
-  /\/+$/,
-  '',
-);
+const configuredApiBaseUrl = (import.meta.env?.VITE_API_BASE_URL ?? '')
+  .trim()
+  .replace(/\/+$/, '');
+
+export const isPagesPreview =
+  !configuredApiBaseUrl && globalThis.location?.hostname.endsWith('.github.io');
 
 export const apiUrl = (path: string) =>
   `${configuredApiBaseUrl}${path.startsWith('/') ? path : `/${path}`}`;

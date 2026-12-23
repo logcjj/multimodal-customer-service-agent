@@ -1,4 +1,5 @@
 import { api } from '@/aka/api/client';
+import { isPagesPreview } from '@/lib/runtime-paths';
 import type { McpServer } from '@/aka/api/types';
 import { PageError, PageLoading } from '@/aka/components/page-state';
 import { useApiResource } from '@/aka/hooks/use-api-resource';
@@ -51,12 +52,12 @@ export default function McpPage() {
           <div>
             <h1 className="text-2xl font-semibold">MCP 服务</h1>
             <p className="mt-1 text-sm text-text-secondary">
-              JSON-RPC 2.0 · Streamable HTTP · 真实可执行工具
+              JSON-RPC 2.0 · Streamable HTTP · {isPagesPreview ? '工具示例' : '真实可执行工具'}
             </p>
           </div>
-          <Badge variant="success">
+          <Badge variant={isPagesPreview ? 'secondary' : 'success'}>
             <Radio className="mr-1 size-3" />
-            服务就绪
+            {isPagesPreview ? '未连接' : '服务就绪'}
           </Badge>
         </header>
         {loading ? <PageLoading label="加载 MCP 服务" /> : null}
@@ -164,7 +165,7 @@ export default function McpPage() {
                     type="submit"
                     className="mt-3"
                     loading={busy}
-                    disabled={!query.trim()}
+                    disabled={isPagesPreview || !query.trim()}
                   >
                     <Play className="size-4" />
                     调用工具

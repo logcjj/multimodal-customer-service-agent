@@ -1,4 +1,5 @@
 import { api } from '@/aka/api/client';
+import { isPagesPreview } from '@/lib/runtime-paths';
 import type { FileAsset } from '@/aka/api/types';
 import { PageError, PageLoading } from '@/aka/components/page-state';
 import { useApiResource } from '@/aka/hooks/use-api-resource';
@@ -58,7 +59,7 @@ export default function FilesPage() {
               accept=".pdf,.docx,.md,.txt,.png,.jpg,.jpeg"
               onChange={(event) => void upload(event)}
             />
-            <Button onClick={() => inputRef.current?.click()} loading={busy}>
+            <Button disabled={isPagesPreview} onClick={() => inputRef.current?.click()} loading={busy}>
               <UploadCloud className="size-4" />
               上传文件
             </Button>
