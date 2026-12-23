@@ -17,6 +17,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import { isPagesPreview } from '@/lib/runtime-paths';
 import {
   Activity,
   ArrowRight,
@@ -84,8 +85,12 @@ function ModelRole({
         <div className="text-sm font-medium">{label}</div>
         <div className="truncate text-xs text-text-secondary">{detail}</div>
       </div>
-      <Badge variant={ready ? 'success' : 'destructive'}>
-        {ready ? 'Ready' : 'Degraded'}
+      <Badge
+        variant={
+          isPagesPreview ? 'secondary' : ready ? 'success' : 'destructive'
+        }
+      >
+        {isPagesPreview ? '未连接' : ready ? 'Ready' : 'Degraded'}
       </Badge>
     </div>
   );
@@ -98,12 +103,13 @@ export default function DashboardPage() {
     ),
   );
   const load = useCallback(async (): Promise<DashboardData> => {
-    if (!clientId) throw new Error('无法读取浏览器匿名用户标识');
+    if (!clientId && !isPagesPreview)
+      throw new Error('无法读取浏览器匿名用户标识');
     const [readiness, capabilities, datasets, traces] = await Promise.all([
       api.readiness(),
       api.capabilities(),
       api.datasets(),
-      api.traces(clientId),
+      api.traces(clientId ?? 'preview'),
     ]);
     return { readiness, capabilities, datasets, traces };
   }, [clientId]);
@@ -143,22 +149,28 @@ export default function DashboardPage() {
         <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <div className="mb-1 flex items-center gap-2 text-xs text-text-secondary">
-              <span className="size-2 rounded-full bg-state-success" />
-              Agent runtime online
+              {!isPagesPreview && (
+                <span className="size-2 rounded-full bg-state-success" />
+              )}
+              {isPagesPreview
+                ? 'GitHub Pages · 只读预览'
+                : 'Agent runtime online'}
             </div>
             <h1 className="text-2xl font-semibold">工作台</h1>
             <p className="mt-1 text-sm text-text-secondary">
-              RAG、模型、Agent 与知识资产的实时运行视图
+              {isPagesPreview
+                ? '当前展示示例数据，未连接后端。'
+                : 'RAG、模型、Agent 与知识资产的实时运行视图'}
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button asLink variant="outline" to="/datasets">
               <Database className="size-4" />
-              管理知识库
+              {isPagesPreview ? '查看知识库' : '管理知识库'}
             </Button>
             <Button asLink to="/chat">
               <MessageSquareText className="size-4" />
-              发起对话
+              {isPagesPreview ? '查看示例对话' : '发起对话'}
             </Button>
           </div>
         </header>
@@ -185,15 +197,21 @@ export default function DashboardPage() {
                   模型与检索运行状态
                 </CardTitle>
                 <CardDescription>
-                  只展示实际可调用能力，失败角色自动降级
+                  {isPagesPreview
+                    ? '实时对话与检索需要连接后端'
+                    : '只展示实际可调用能力，失败角色自动降级'}
                 </CardDescription>
               </div>
               <Badge
                 variant={
-                  retrievalMode === 'lexical-only' ? 'destructive' : 'success'
+                  isPagesPreview
+                    ? 'secondary'
+                    : retrievalMode === 'lexical-only'
+                      ? 'destructive'
+                      : 'success'
                 }
               >
-                {retrievalMode}
+                {isPagesPreview ? '预览' : retrievalMode}
               </Badge>
             </CardHeader>
             <CardContent className="grid gap-x-6 p-5 pt-0 md:grid-cols-2">
@@ -225,7 +243,9 @@ export default function DashboardPage() {
               <CardTitle as="h2" className="text-base">
                 系统能力
               </CardTitle>
-              <CardDescription>后端注册表的真实数量</CardDescription>
+              <CardDescription>
+                {isPagesPreview ? '示例团队与工具' : '后端注册表的真实数量'}
+              </CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-3 gap-2 p-5 pt-0">
               {[
@@ -241,7 +261,7 @@ export default function DashboardPage() {
                 },
                 {
                   icon: Network,
-                  value: `${capabilities.tool_count} Tools`,
+                  value: `${capabilities.tool_count} ${capabilities.tool_count === 1 ? 'Tool' : 'Tools'}`,
                   label: '工具契约',
                 },
               ].map(({ icon: Icon, value, label }) => (

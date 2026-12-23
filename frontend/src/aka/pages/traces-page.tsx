@@ -1,4 +1,5 @@
 import { api } from '@/aka/api/client';
+import { isPagesPreview } from '@/lib/runtime-paths';
 import type { AgentTrace, RuntimeReadiness } from '@/aka/api/types';
 import { AgentRunInspector } from '@/aka/components/agent-run-inspector';
 import { PageError } from '@/aka/components/page-state';
@@ -15,9 +16,9 @@ export default function TracesPage() {
     ),
   );
   const loader = useCallback(async () => {
-    if (!clientId) throw new Error('无法读取浏览器匿名用户标识');
+    if (!clientId && !isPagesPreview) throw new Error('无法读取浏览器匿名用户标识');
     const [traces, readiness] = await Promise.all([
-      api.traces(clientId),
+      api.traces(clientId ?? 'preview'),
       api.readiness(),
     ]);
     return { traces, readiness };
@@ -60,7 +61,7 @@ export default function TracesPage() {
                 {traces.length} 次 Agent 运行
               </p>
             </div>
-            <Badge variant="success">Trace 持久化</Badge>
+            {!isPagesPreview && <Badge variant="success">Trace 持久化</Badge>}
           </header>
           {error ? <PageError message={error} /> : null}
           {loading ? (

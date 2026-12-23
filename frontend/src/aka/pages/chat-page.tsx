@@ -1,4 +1,5 @@
 import { api } from '@/aka/api/client';
+import { isPagesPreview } from '@/lib/runtime-paths';
 import type {
   AgentResponse,
   ConversationDetail,
@@ -126,7 +127,7 @@ export default function ChatPage() {
   const imageInput = useRef<HTMLInputElement>(null);
   const conversationRequestEpoch = useRef(0);
   const conversationInteractionDisabled =
-    sending || conversationMutationPending;
+    isPagesPreview || sending || conversationMutationPending;
 
   useEffect(() => {
     void api
@@ -182,6 +183,7 @@ export default function ChatPage() {
     setActiveResponse(latestResponse ?? null);
     setEvents([]);
     setError('');
+    if (isPagesPreview) return;
     globalThis.localStorage?.setItem(
       ACTIVE_CONVERSATION_STORAGE_KEY,
       detail.id,
@@ -436,8 +438,8 @@ export default function ChatPage() {
           <div className="min-w-0">
             <h1 className="truncate text-base font-semibold">{activeTitle}</h1>
             <div className="mt-1 flex items-center gap-2 text-xs text-text-secondary">
-              <span className="size-1.5 rounded-full bg-state-success" />
-              在线编排
+              {!isPagesPreview && <span className="size-1.5 rounded-full bg-state-success" />}
+              {isPagesPreview ? '示例对话' : '在线编排'}
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -478,11 +480,11 @@ export default function ChatPage() {
               </Sheet>
             </div>
             <Badge
-              variant={displayedModel ? 'success' : 'destructive'}
+              variant={isPagesPreview ? 'secondary' : displayedModel ? 'success' : 'destructive'}
               className="hidden max-w-[36vw] min-w-0 truncate sm:inline-flex sm:max-w-52 xl:max-w-64"
               title={displayedModel ?? undefined}
             >
-              {displayedModel ? `${displayedModel} · LLM` : '确定性降级'}
+              {isPagesPreview ? '只读' : displayedModel ? `${displayedModel} · LLM` : '确定性降级'}
             </Badge>
             <div className="xl:hidden">
               <Sheet>
@@ -723,7 +725,8 @@ export default function ChatPage() {
               value={question}
               onChange={(event) => setQuestion(event.target.value)}
               aria-label="输入客服问题"
-              placeholder="输入产品、故障或售后问题"
+              disabled={isPagesPreview}
+              placeholder={isPagesPreview ? '只读预览未连接后端，暂不可发送消息。' : '输入产品、故障或售后问题'}
               rows={3}
               className="aka-chat-textarea min-h-20 w-full resize-none bg-transparent px-2 py-2 text-sm outline-none placeholder:text-text-secondary"
               onKeyDown={(event) => {
@@ -748,6 +751,7 @@ export default function ChatPage() {
                   variant="ghost"
                   size="icon"
                   aria-label="添加图片"
+                  disabled={isPagesPreview}
                   onClick={() => imageInput.current?.click()}
                 >
                   <ImagePlus className="size-4" />

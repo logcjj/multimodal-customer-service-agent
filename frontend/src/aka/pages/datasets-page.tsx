@@ -1,4 +1,5 @@
 import { api } from '@/aka/api/client';
+import { isPagesPreview } from '@/lib/runtime-paths';
 import type { Dataset } from '@/aka/api/types';
 import { PageEmpty, PageError, PageLoading } from '@/aka/components/page-state';
 import { useApiResource } from '@/aka/hooks/use-api-resource';
@@ -148,13 +149,13 @@ export default function DatasetsPage() {
             />
             <Button
               variant="outline"
-              disabled={!target || busy}
+              disabled={isPagesPreview || !target || busy}
               onClick={() => fileInput.current?.click()}
             >
               <UploadCloud className="size-4" />
               导入文档
             </Button>
-            <Button onClick={() => setCreating(true)}>
+            <Button disabled={isPagesPreview} onClick={() => setCreating(true)}>
               <Plus className="size-4" />
               新建知识库
             </Button>

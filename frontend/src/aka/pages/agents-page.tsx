@@ -1,4 +1,5 @@
 import { api } from '@/aka/api/client';
+import { isPagesPreview } from '@/lib/runtime-paths';
 import type { AgentDefinition } from '@/aka/api/types';
 import { PageError, PageLoading } from '@/aka/components/page-state';
 import { useApiResource } from '@/aka/hooks/use-api-resource';
@@ -28,10 +29,10 @@ export default function AgentsPage() {
           <div>
             <h1 className="text-2xl font-semibold">Agent 团队</h1>
             <p className="mt-1 text-sm text-text-secondary">
-              {online} 在线 · {offline} 离线 · 按请求动态组队
+              {isPagesPreview ? '示例团队' : `${online} 在线 · ${offline} 离线 · 按请求动态组队`}
             </p>
           </div>
-          <Badge variant="success">Orchestrator Ready</Badge>
+          {!isPagesPreview && <Badge variant="success">Orchestrator Ready</Badge>}
         </header>
         {loading ? <PageLoading label="加载 Agent 定义" /> : null}
         {!loading && error ? <PageError message={error} /> : null}

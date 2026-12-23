@@ -41,7 +41,7 @@ export default function SkillsPage() {
           <div>
             <h1 className="text-2xl font-semibold">Skills 与工具</h1>
             <p className="mt-1 text-sm text-text-secondary">
-              {skills.length} Skills · {tools.length} Tools
+              {skills.length} Skills · {tools.length} {tools.length === 1 ? 'Tool' : 'Tools'}
             </p>
           </div>
           <div className="flex rounded-md border border-border-button bg-bg-card p-1">

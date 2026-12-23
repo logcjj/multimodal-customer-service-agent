@@ -1,4 +1,5 @@
 import { api } from '@/aka/api/client';
+import { isPagesPreview } from '@/lib/runtime-paths';
 import type { Dataset, KnowledgeDocument } from '@/aka/api/types';
 import { ChunkInspector } from '@/aka/components/chunk-inspector';
 import { DocumentList } from '@/aka/components/document-list';
@@ -38,7 +39,7 @@ const tabs = [
 export default function DatasetDetailPage() {
   const { datasetId = '' } = useParams();
   const [searchParams] = useSearchParams();
-  const requestedTab = searchParams.get('tab');
+  const requestedTab = isPagesPreview ? 'documents' : searchParams.get('tab');
   const requestedDocumentId = searchParams.get('document') ?? '';
   const requestedChildId = searchParams.get('child') ?? '';
   const requestedImageChunkId = searchParams.get('image') ?? '';
@@ -172,6 +173,7 @@ export default function DatasetDetailPage() {
             onChange={(event) => void upload(event)}
           />
           <Button
+            disabled={isPagesPreview}
             onClick={() => inputRef.current?.click()}
             loading={busyId === 'upload'}
           >
@@ -188,6 +190,7 @@ export default function DatasetDetailPage() {
         {tabs.map(({ id, label, icon: Icon }) => (
           <Button
             key={id}
+            disabled={isPagesPreview && id !== 'documents'}
             variant={tab === id ? 'secondary' : 'ghost'}
             size="sm"
             onClick={() => setTab(id)}
